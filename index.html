@@ -13,7 +13,7 @@
     <!-- Libraries -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
 
     <style>
         body {
@@ -473,21 +473,29 @@
                 return;
             }
 
-            output.innerHTML = '';
-            const canvas = document.createElement('canvas');
+            try {
+                output.innerHTML = '';
+                const canvas = document.createElement('canvas');
 
-            QRCode.toCanvas(canvas, text, { width: 220, margin: 2, color: { dark: '#0f172a', light: '#ffffff' } }, (error) => {
-                if (error) {
-                    console.error(error);
-                    showToast('Gagal membuat QR Code.');
-                    return;
-                }
+                new QRious({
+                    element: canvas,
+                    value: text,
+                    size: 220,
+                    background: '#ffffff',
+                    foreground: '#0f172a',
+                    level: 'H'
+                });
+
                 output.appendChild(canvas);
                 outputWrapper.classList.remove('hidden');
                 downloadLink.href = canvas.toDataURL('image/png');
                 downloadLink.download = 'qrcode.png';
                 showToast('QR Code berhasil dibuat!');
-            });
+            } catch (error) {
+                console.error(error);
+                outputWrapper.classList.add('hidden');
+                showToast('Gagal membuat QR Code.');
+            }
         });
 
         document.getElementById('generateBarcode').addEventListener('click', () => {
