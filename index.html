@@ -2,160 +2,540 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Barcode & QR Studio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barcode & QR Code Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Libraries -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 
-    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
 
-    <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <script defer src="script.js"></script>
+        /* Custom styling untuk container reader html5-qrcode */
+        #reader {
+            border: none !important;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        #reader video {
+            border-radius: 1rem;
+            object-fit: cover;
+        }
+        /* Sembunyikan teks/border bawaan html5-qrcode yang tidak diperlukan */
+        #reader__dashboard_section_csr button {
+            background-color: #4f46e5;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Animasi Toast */
+        @keyframes slideUp {
+            from { transform: translate(-50%, 20px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-show {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+    </style>
 </head>
+<body class="text-slate-800 flex flex-col items-center justify-center p-4 sm:p-6">
 
-<body>
+    <!-- Main App Card -->
+    <div class="w-full max-w-xl bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border border-white/60 overflow-hidden">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-6 text-white text-center">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm mb-3">
+                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight">Barcode & QR Studio</h1>
+            <p class="text-indigo-100 text-sm mt-1">Pindai dan buat kode secara cepat & modern</p>
+        </div>
 
-<header>
-    <div class="brand">
-        <span class="logo">▦</span>
-        <div>
-            <h1>Barcode & QR Studio</h1>
-            <p>Scan, buat, dan unduh kode dengan mudah.</p>
+        <!-- Tab Navigation -->
+        <div class="flex border-b border-slate-200 bg-slate-50/70 p-1.5 gap-1.5">
+            <button id="tabScan" onclick="switchTab('scan')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 bg-white text-indigo-600 shadow-sm flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                Scanner
+            </button>
+            <button id="tabGenerate" onclick="switchTab('generate')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-white/60 flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Generator
+            </button>
+        </div>
+
+        <!-- Content Area -->
+        <div class="p-6">
+            
+            <!-- SECTION: SCANNER -->
+            <div id="sectionScan" class="space-y-5">
+                
+                <!-- Viewport Kamera -->
+                <div class="relative bg-slate-900 rounded-2xl overflow-hidden min-h-[260px] flex flex-col items-center justify-center shadow-inner border border-slate-200">
+                    <div id="reader" class="w-full"></div>
+                    <!-- Placeholder sebelum kamera aktif -->
+                    <div id="cameraPlaceholder" class="text-center p-6 text-slate-400">
+                        <svg class="w-12 h-12 mx-auto mb-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <p class="text-sm font-medium text-slate-300">Kamera belum aktif</p>
+                        <p class="text-xs text-slate-500 mt-1">Tekan tombol "Mulai Scan" atau unggah gambar</p>
+                    </div>
+                </div>
+
+                <!-- Pilihan Kamera & Tombol Kontrol -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <select id="cameraSelect" class="hidden flex-1 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </select>
+                    <button id="startScanBtn" class="flex-1 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Mulai Scan
+                    </button>
+                    <button id="stopScanBtn" class="hidden flex-1 py-3 px-4 bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white font-semibold rounded-xl shadow-md shadow-rose-200 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+                        </svg>
+                        Berhenti
+                    </button>
+                </div>
+
+                <!-- Upload Gambar Alternatif -->
+                <div class="relative">
+                    <input type="file" id="fileInput" accept="image/*" class="hidden">
+                    <label for="fileInput" class="w-full py-3 px-4 border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 rounded-xl cursor-pointer transition-all flex items-center justify-center gap-2 text-sm font-medium text-slate-600">
+                        <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        Atau pindai dari file gambar
+                    </label>
+                </div>
+
+                <!-- Hasil Scan -->
+                <div id="resultCard" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Hasil Pemindaian
+                        </span>
+                        <span id="scanFormatBadge" class="text-[11px] font-medium bg-emerald-200/70 text-emerald-800 px-2 py-0.5 rounded-full">CODE</span>
+                    </div>
+                    <div id="scanResult" class="text-slate-800 font-medium text-sm break-all bg-white p-3 rounded-xl border border-emerald-100"></div>
+                    <div class="flex gap-2">
+                        <button id="copyScanButton" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            Salin Teks
+                        </button>
+                        <a id="openLinkButton" href="#" target="_blank" rel="noopener noreferrer" class="hidden flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                            Buka Link
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Pesan Error Scanner -->
+                <div id="scanError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-sm p-3.5 rounded-xl"></div>
+            </div>
+
+            <!-- SECTION: GENERATOR -->
+            <div id="sectionGenerate" class="hidden space-y-5">
+                <div>
+                    <label for="textInput" class="block text-sm font-semibold text-slate-700 mb-2">Masukkan Teks atau URL</label>
+                    <textarea id="textInput" rows="3" placeholder="Contoh: https://google.com atau 1234567890" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all resize-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="generateQRCode" class="py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                        </svg>
+                        Buat QR Code
+                    </button>
+                    <button id="generateBarcode" class="py-3 px-4 bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white font-semibold rounded-xl shadow-md shadow-slate-300 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h2v12H4V6zm4 0h1v12H8V6zm3 0h2v12h-2V6zm4 0h1v12h-1V6zm3 0h2v12h-2V6z"/>
+                        </svg>
+                        Buat Barcode
+                    </button>
+                </div>
+
+                <!-- Area Output Generator -->
+                <div id="outputWrapper" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col items-center gap-4">
+                    <div id="output" class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex items-center justify-center max-w-full overflow-x-auto"></div>
+                    <a id="downloadLink" href="#" download="code.png" class="inline-flex items-center justify-center gap-2 py-2.5 px-6 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        Unduh PNG
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-slate-50 border-t border-slate-200/80 px-6 py-4 text-center">
+            <p class="text-xs font-medium text-slate-500">© 2024 Design By Berkah Development</p>
         </div>
     </div>
-</header>
 
-<main class="container">
-
-    <div class="intro">
-        <span class="tag">SMART TOOLS</span>
-        <h2>Scanner & Generator</h2>
-        <p>Alat sederhana untuk kebutuhan digital Anda.</p>
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-lg z-50">
+        Pesan notifikasi
     </div>
 
-    <nav class="tabs">
-        <button id="tabScan" class="active">📷 Scanner</button>
-        <button id="tabGenerate">▦ Generator</button>
-    </nav>
+    <script>
+        // ==========================================
+        // STATE & ELEMENT REFERENCES
+        // ==========================================
+        let html5QrCode = null;
+        let isScanning = false;
+        let lastScannedText = '';
 
-    <!-- SCANNER -->
-    <section id="sectionScan" class="panel">
+        const tabScan = document.getElementById('tabScan');
+        const tabGenerate = document.getElementById('tabGenerate');
+        const sectionScan = document.getElementById('sectionScan');
+        const sectionGenerate = document.getElementById('sectionGenerate');
 
-        <h3>Pindai Kode</h3>
-        <p class="description">
-            Gunakan kamera atau pilih gambar dari perangkat.
-        </p>
+        const startScanBtn = document.getElementById('startScanBtn');
+        const stopScanBtn = document.getElementById('stopScanBtn');
+        const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+        const cameraSelect = document.getElementById('cameraSelect');
+        const fileInput = document.getElementById('fileInput');
+        const resultCard = document.getElementById('resultCard');
+        const scanResultElem = document.getElementById('scanResult');
+        const scanFormatBadge = document.getElementById('scanFormatBadge');
+        const copyScanButton = document.getElementById('copyScanButton');
+        const openLinkButton = document.getElementById('openLinkButton');
+        const scanError = document.getElementById('scanError');
 
-        <div class="camera-box">
+        const textInput = document.getElementById('textInput');
+        const outputWrapper = document.getElementById('outputWrapper');
+        const output = document.getElementById('output');
+        const downloadLink = document.getElementById('downloadLink');
 
-            <div id="reader"></div>
+        // ==========================================
+        // HELPER: TOAST NOTIFICATION (Pengganti alert)
+        // ==========================================
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('toast-show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('toast-show');
+            }, 2500);
+        }
 
-            <div id="cameraPlaceholder">
-                <div class="camera-icon">◎</div>
-                <p>Kamera belum aktif</p>
-            </div>
+        // ==========================================
+        // HELPER: COPY TEXT TO CLIPBOARD
+        // ==========================================
+        function copyToClipboard(text) {
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast('Teks berhasil disalin!');
+            } catch (err) {
+                console.error('Gagal menyalin:', err);
+                showToast('Gagal menyalin teks.');
+            }
+        }
 
-        </div>
+        // ==========================================
+        // NAVIGASI TAB
+        // ==========================================
+        async function switchTab(tab) {
+            if (tab === 'scan') {
+                sectionScan.classList.remove('hidden');
+                sectionGenerate.classList.add('hidden');
+                tabScan.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 bg-white text-indigo-600 shadow-sm flex items-center justify-center gap-2';
+                tabGenerate.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-white/60 flex items-center justify-center gap-2';
+            } else {
+                // Hentikan kamera otomatis saat berpindah ke Generator
+                if (isScanning) {
+                    await stopScanner();
+                }
+                sectionGenerate.classList.remove('hidden');
+                sectionScan.classList.add('hidden');
+                tabGenerate.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 bg-white text-indigo-600 shadow-sm flex items-center justify-center gap-2';
+                tabScan.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-white/60 flex items-center justify-center gap-2';
+            }
+        }
 
-        <select id="cameraSelect" class="hidden"></select>
+        // ==========================================
+        // FUNGSI SCANNER (html5-qrcode)
+        // ==========================================
+        function getScannerInstance() {
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
+            return html5QrCode;
+        }
 
-        <div class="button-group">
-            <button id="startScanBtn" class="primary">
-                📷 Mulai Scan
-            </button>
+        function showError(msg) {
+            scanError.textContent = msg;
+            scanError.classList.remove('hidden');
+        }
 
-            <button id="stopScanBtn" class="danger hidden">
-                ■ Berhenti
-            </button>
+        function hideError() {
+            scanError.classList.add('hidden');
+            scanError.textContent = '';
+        }
 
-            <label class="upload-button">
-                📁 Upload Gambar
-                <input type="file" id="fileInput" accept="image/*" hidden>
-            </label>
-        </div>
+        function displayResult(decodedText, formatName = 'CODE') {
+            hideError();
+            lastScannedText = decodedText;
+            scanResultElem.textContent = decodedText;
+            scanFormatBadge.textContent = formatName;
+            resultCard.classList.remove('hidden');
 
-        <div id="scanError" class="error hidden"></div>
+            // Cek apakah hasil adalah URL valid
+            if (decodedText.startsWith('http://') || decodedText.startsWith('https://')) {
+                openLinkButton.href = decodedText;
+                openLinkButton.classList.remove('hidden');
+                openLinkButton.classList.add('flex');
+            } else {
+                openLinkButton.classList.add('hidden');
+                openLinkButton.classList.remove('flex');
+            }
+            showToast('Kode berhasil dipindai!');
+        }
 
-        <div id="resultCard" class="result hidden">
+        async function startScanner() {
+            hideError();
+            const scanner = getScannerInstance();
 
-            <div class="result-header">
-                <strong>✓ Hasil Pemindaian</strong>
-                <span id="scanFormatBadge">CODE</span>
-            </div>
+            try {
+                // Konfigurasi kamera: utamakan kamera belakang (environment)
+                const cameras = await Html5Qrcode.getCameras();
+                let cameraConfig = { facingMode: "environment" };
 
-            <div id="scanResult"></div>
+                if (cameras && cameras.length > 0) {
+                    // Cari kamera belakang berdasarkan label (back, rear, belakang, environment)
+                    const backCamera = cameras.find(cam =>
+                        /back|rear|belakang|environment/i.test(cam.label)
+                    );
+                    const defaultCamera = backCamera || cameras[cameras.length - 1];
 
-            <div class="button-group">
-                <button id="copyScanButton" class="success">
-                    Salin Teks
-                </button>
+                    // Tampilkan dropdown jika terdapat lebih dari 1 kamera
+                    if (cameras.length > 1) {
+                        const previousValue = cameraSelect.value;
+                        cameraSelect.innerHTML = '';
+                        cameras.forEach((cam, idx) => {
+                            const option = document.createElement('option');
+                            option.value = cam.id;
+                            option.text = cam.label || `Kamera ${idx + 1}`;
+                            cameraSelect.appendChild(option);
+                        });
+                        // Pertahankan pilihan user jika sudah pernah memilih, jika belum pakai kamera belakang
+                        if (previousValue && cameras.some(c => c.id === previousValue)) {
+                            cameraSelect.value = previousValue;
+                        } else {
+                            cameraSelect.value = defaultCamera.id;
+                        }
+                        cameraSelect.classList.remove('hidden');
+                        cameraConfig = cameraSelect.value;
+                    } else {
+                        cameraConfig = cameras[0].id;
+                    }
+                }
 
-                <a id="openLinkButton"
-                   class="primary hidden"
-                   target="_blank"
-                   rel="noopener noreferrer">
-                    Buka Link
-                </a>
-            </div>
+                cameraPlaceholder.classList.add('hidden');
+                startScanBtn.classList.add('hidden');
+                stopScanBtn.classList.remove('hidden');
 
-        </div>
+                await scanner.start(
+                    cameraConfig,
+                    {
+                        fps: 10,
+                        qrbox: { width: 230, height: 230 },
+                        aspectRatio: 1.0
+                    },
+                    (decodedText, decodedResult) => {
+                        const format = decodedResult?.result?.format?.formatName || 'CODE';
+                        displayResult(decodedText, format);
+                        stopScanner();
+                    },
+                    () => {
+                        // Abaikan error per-frame saat belum menemukan barcode
+                    }
+                );
+                isScanning = true;
+            } catch (err) {
+                console.error('Camera Error:', err);
+                cameraPlaceholder.classList.remove('hidden');
+                startScanBtn.classList.remove('hidden');
+                stopScanBtn.classList.add('hidden');
+                isScanning = false;
+                showError('Gagal mengakses kamera. Pastikan izin kamera diberikan dan halaman diakses melalui HTTPS atau localhost.');
+            }
+        }
 
-    </section>
+        async function stopScanner() {
+            if (html5QrCode && isScanning) {
+                try {
+                    await html5QrCode.stop();
+                } catch (err) {
+                    console.warn('Error stopping scanner:', err);
+                }
+            }
+            isScanning = false;
+            cameraPlaceholder.classList.remove('hidden');
+            startScanBtn.classList.remove('hidden');
+            stopScanBtn.classList.add('hidden');
+        }
 
-    <!-- GENERATOR -->
-    <section id="sectionGenerate" class="panel hidden">
+        startScanBtn.addEventListener('click', startScanner);
+        stopScanBtn.addEventListener('click', stopScanner);
+        cameraSelect.addEventListener('change', async () => {
+            if (isScanning) {
+                await stopScanner();
+                startScanner();
+            }
+        });
 
-        <h3>Buat Kode</h3>
+        copyScanButton.addEventListener('click', () => {
+            if (lastScannedText) {
+                copyToClipboard(lastScannedText);
+            }
+        });
 
-        <p class="description">
-            Masukkan teks, angka, atau alamat website.
-        </p>
+        // Scan dari file gambar
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
 
-        <label for="textInput">Teks atau URL</label>
+            hideError();
+            if (isScanning) {
+                await stopScanner();
+            }
 
-        <textarea id="textInput"
-                  rows="4"
-                  placeholder="Contoh: https://google.com"></textarea>
+            const scanner = getScannerInstance();
+            try {
+                const decodedResult = await scanner.scanFile(file, true);
+                displayResult(decodedResult, 'IMAGE');
+            } catch (err) {
+                console.error('Scan File Error:', err);
+                showError('Barcode atau QR Code tidak ditemukan pada gambar tersebut. Coba gambar yang lebih jelas.');
+            } finally {
+                // Reset input file agar file yang sama bisa dipilih ulang
+                fileInput.value = '';
+            }
+        });
 
-        <div class="button-group">
+        // ==========================================
+        // FUNGSI GENERATOR (QR Code & Barcode)
+        // ==========================================
+        document.getElementById('generateQRCode').addEventListener('click', () => {
+            const text = textInput.value.trim();
+            if (!text) {
+                showToast('Masukkan teks atau URL terlebih dahulu!');
+                textInput.focus();
+                return;
+            }
 
-            <button id="generateQRCode" class="primary">
-                ▦ Buat QR Code
-            </button>
+            output.innerHTML = '';
+            const canvas = document.createElement('canvas');
 
-            <button id="generateBarcode" class="dark">
-                ▥ Buat Barcode
-            </button>
+            QRCode.toCanvas(canvas, text, { width: 220, margin: 2, color: { dark: '#0f172a', light: '#ffffff' } }, (error) => {
+                if (error) {
+                    console.error(error);
+                    showToast('Gagal membuat QR Code.');
+                    return;
+                }
+                output.appendChild(canvas);
+                outputWrapper.classList.remove('hidden');
+                downloadLink.href = canvas.toDataURL('image/png');
+                downloadLink.download = 'qrcode.png';
+                showToast('QR Code berhasil dibuat!');
+            });
+        });
 
-        </div>
+        document.getElementById('generateBarcode').addEventListener('click', () => {
+            const text = textInput.value.trim();
+            if (!text) {
+                showToast('Masukkan teks atau angka terlebih dahulu!');
+                textInput.focus();
+                return;
+            }
 
-        <p class="hint">
-            Barcode menggunakan format CODE128.
-            Gunakan huruf Latin, angka, dan karakter ASCII.
-        </p>
+            output.innerHTML = `<svg id="barcode"></svg>`;
+            try {
+                JsBarcode("#barcode", text, {
+                    format: "CODE128",
+                    lineColor: "#0f172a",
+                    width: 2.5,
+                    height: 80,
+                    displayValue: true,
+                    fontSize: 16,
+                    margin: 12
+                });
 
-        <div id="outputWrapper" class="output-wrapper hidden">
+                const svg = document.getElementById('barcode');
+                const svgData = new XMLSerializer().serializeToString(svg);
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
 
-            <div id="output"></div>
+                img.onload = () => {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                    downloadLink.href = canvas.toDataURL('image/png');
+                    downloadLink.download = 'barcode.png';
+                };
 
-            <a id="downloadLink"
-               class="success disabled"
-               download="kode.png">
-                ⬇ Unduh PNG
-            </a>
-
-        </div>
-
-    </section>
-
-</main>
-
-<footer>
-    <p>© 2026 Berkah Development</p>
-    <p>Barcode & QR Studio</p>
-</footer>
-
-<div id="toast" class="toast hidden"></div>
-
+                // Encode UTF-8 aman untuk SVG
+                img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgData);
+                outputWrapper.classList.remove('hidden');
+                showToast('Barcode berhasil dibuat!');
+            } catch (err) {
+                console.error(err);
+                outputWrapper.classList.add('hidden');
+                showToast('Karakter tidak didukung untuk format Barcode.');
+            }
+        });
+    </script>
 </body>
 </html>
