@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Barcode & QR Studio</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script defer src="script.js"></script>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <span class="logo">▦</span>
+        <div>
+            <h1>Barcode & QR Studio</h1>
+            <p>Scan, buat, dan unduh kode dengan mudah.</p>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="intro">
+        <span class="tag">SMART TOOLS</span>
+        <h2>Scanner & Generator</h2>
+        <p>Alat sederhana untuk kebutuhan digital Anda.</p>
+    </div>
+
+    <nav class="tabs">
+        <button id="tabScan" class="active">📷 Scanner</button>
+        <button id="tabGenerate">▦ Generator</button>
+    </nav>
+
+    <!-- SCANNER -->
+    <section id="sectionScan" class="panel">
+
+        <h3>Pindai Kode</h3>
+        <p class="description">
+            Gunakan kamera atau pilih gambar dari perangkat.
+        </p>
+
+        <div class="camera-box">
+
+            <div id="reader"></div>
+
+            <div id="cameraPlaceholder">
+                <div class="camera-icon">◎</div>
+                <p>Kamera belum aktif</p>
+            </div>
+
+        </div>
+
+        <select id="cameraSelect" class="hidden"></select>
+
+        <div class="button-group">
+            <button id="startScanBtn" class="primary">
+                📷 Mulai Scan
+            </button>
+
+            <button id="stopScanBtn" class="danger hidden">
+                ■ Berhenti
+            </button>
+
+            <label class="upload-button">
+                📁 Upload Gambar
+                <input type="file" id="fileInput" accept="image/*" hidden>
+            </label>
+        </div>
+
+        <div id="scanError" class="error hidden"></div>
+
+        <div id="resultCard" class="result hidden">
+
+            <div class="result-header">
+                <strong>✓ Hasil Pemindaian</strong>
+                <span id="scanFormatBadge">CODE</span>
+            </div>
+
+            <div id="scanResult"></div>
+
+            <div class="button-group">
+                <button id="copyScanButton" class="success">
+                    Salin Teks
+                </button>
+
+                <a id="openLinkButton"
+                   class="primary hidden"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Buka Link
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- GENERATOR -->
+    <section id="sectionGenerate" class="panel hidden">
+
+        <h3>Buat Kode</h3>
+
+        <p class="description">
+            Masukkan teks, angka, atau alamat website.
+        </p>
+
+        <label for="textInput">Teks atau URL</label>
+
+        <textarea id="textInput"
+                  rows="4"
+                  placeholder="Contoh: https://google.com"></textarea>
+
+        <div class="button-group">
+
+            <button id="generateQRCode" class="primary">
+                ▦ Buat QR Code
+            </button>
+
+            <button id="generateBarcode" class="dark">
+                ▥ Buat Barcode
+            </button>
+
+        </div>
+
+        <p class="hint">
+            Barcode menggunakan format CODE128.
+            Gunakan huruf Latin, angka, dan karakter ASCII.
+        </p>
+
+        <div id="outputWrapper" class="output-wrapper hidden">
+
+            <div id="output"></div>
+
+            <a id="downloadLink"
+               class="success disabled"
+               download="kode.png">
+                ⬇ Unduh PNG
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 Berkah Development</p>
+    <p>Barcode & QR Studio</p>
+</footer>
+
+<div id="toast" class="toast hidden"></div>
+
+</body>
+</html>
